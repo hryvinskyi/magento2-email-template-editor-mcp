@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\EmailTemplateEditorMcp\Model\Author\AccountNamesInterface"
+                type="Hryvinskyi\EmailTemplateEditorMcp\Model\Author\AccountNames"/>
+
+    <!--
+        The MCP server builds every registered item whenever it reads its catalog, so the items are registered as
+        they are and the editor's services reach them as proxies, built only when an ability runs.
+    -->
+    <type name="Hryvinskyi\McpServer\Model\Source\Pool\PoolAbilitySource">
+        <arguments>
+            <argument name="abilities" xsi:type="array">
+                <item name="email_template_editor.template.get_list" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\TemplateListAbility</item>
+                <item name="email_template_editor.template.get" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\TemplateAbility</item>
+                <item name="email_template_editor.variable.get_list" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\VariableListAbility</item>
+                <item name="email_template_editor.theme.get_list" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\ThemeListAbility</item>
+                <item name="email_template_editor.template.render" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\RenderAbility</item>
+                <item name="email_template_editor.draft.save" xsi:type="object">Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\SaveDraftAbility</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Scope\TemplateScope">
+        <arguments>
+            <argument name="declaredTemplates" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\DeclaredTemplatesInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Scope\TemplateVersions">
+        <arguments>
+            <argument name="overrides" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateOverrideRepositoryInterface\Proxy</argument>
+            <argument name="legacyTemplates" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\LegacyTemplateRepositoryInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\TemplateListAbility">
+        <arguments>
+            <argument name="templates" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateLoaderInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\TemplateAbility">
+        <arguments>
+            <argument name="templates" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateLoaderInterface\Proxy</argument>
+            <argument name="overrides" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateOverrideRepositoryInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\VariableListAbility">
+        <arguments>
+            <argument name="variables" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\VariableChooserProviderInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\ThemeListAbility">
+        <arguments>
+            <argument name="themes" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\ThemeRepositoryInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\RenderAbility">
+        <arguments>
+            <argument name="themes" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\ThemeRepositoryInterface\Proxy</argument>
+            <argument name="renderer" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\EditorContentRendererInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Ability\SaveDraftAbility">
+        <arguments>
+            <argument name="themes" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\ThemeRepositoryInterface\Proxy</argument>
+            <argument name="saver" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateDraftSaverInterface\Proxy</argument>
+            <argument name="writer" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\DraftInPlaceWriterInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Draft\DraftTarget">
+        <arguments>
+            <argument name="overrides" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateOverrideRepositoryInterface\Proxy</argument>
+            <argument name="templates" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\TemplateLoaderInterface\Proxy</argument>
+            <argument name="lastEditor" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\DraftLastEditorInterface\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!--
+        The sample data sources that read no stored record: the only ones a preview may use while the MCP server hides
+        personal data from the render ability. A module that adds a record-free source to the editor's pool adds its
+        code here; until then the source is refused while personal data is hidden.
+    -->
+    <type name="Hryvinskyi\EmailTemplateEditorMcp\Model\Preview\RecordFreePreview">
+        <arguments>
+            <argument name="sources" xsi:type="object">Hryvinskyi\EmailTemplateEditor\Api\SampleDataProviderPoolInterface\Proxy</argument>
+            <argument name="recordFreeSources" xsi:type="array">
+                <item name="mock" xsi:type="string">mock</item>
+                <item name="custom" xsi:type="string">custom</item>
+            </argument>
+            <!--
+                The stored email templates a preview may include while personal data is hidden, by configuration path,
+                and only in the exact form {{template config_path="..."}}: the store's email header and footer, which
+                every sales email includes that way. Any other include renders a stored template whose own layout
+                directives can load a record, so it is refused.
+            -->
+            <argument name="includableConfigPaths" xsi:type="array">
+                <item name="header" xsi:type="string">design/email/header_template</item>
+                <item name="footer" xsi:type="string">design/email/footer_template</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

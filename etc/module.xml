@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="Hryvinskyi_EmailTemplateEditorMcp">
+        <sequence>
+            <module name="Magento_Authorization"/>
+            <module name="Magento_Email"/>
+            <module name="Magento_Integration"/>
+            <module name="Magento_Store"/>
+            <module name="Magento_User"/>
+            <module name="Hryvinskyi_EmailTemplateEditor"/>
+            <module name="Hryvinskyi_McpServer"/>
+        </sequence>
+    </module>
+</config>

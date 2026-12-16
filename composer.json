@@ -1,0 +1,31 @@
+{
+    "name": "hryvinskyi/magento2-email-template-editor-mcp",
+    "description": "Lets MCP clients read email templates of the Email Template Editor, render previews and save drafts.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "ext-mbstring": "*",
+        "hryvinskyi/magento2-email-template-editor": "^1.7",
+        "hryvinskyi/magento2-mcp-server": "^1.6",
+        "magento/framework": "*",
+        "magento/module-authorization": "*",
+        "magento/module-email": "*",
+        "magento/module-integration": "*",
+        "magento/module-store": "*",
+        "magento/module-user": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Hryvinskyi\\EmailTemplateEditorMcp\\": ""
+        }
+    }
+}
